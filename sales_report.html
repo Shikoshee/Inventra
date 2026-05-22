@@ -595,8 +595,6 @@ document.getElementById("dateFilter")
 
 function markAsPaid(index){
 
-  if(!confirm("Mark this debt as paid?")) return;
-
   const sale = allSales[index];
 
   const remainingBalance =
@@ -609,35 +607,72 @@ function markAsPaid(index){
     return;
   }
 
-  // Today's date
+  // Ask amount customer is paying
+  const paymentInput = prompt(
+    `Outstanding balance is Ksh ${remainingBalance}\n\nEnter amount paid:`
+  );
+
+  if(paymentInput === null) return;
+
+  const paymentAmount =
+    parseFloat(paymentInput);
+
+  // Validation
+  if(
+    isNaN(paymentAmount) ||
+    paymentAmount <= 0
+  ){
+
+    alert("Enter a valid payment amount.");
+
+    return;
+  }
+
+  if(paymentAmount > remainingBalance){
+
+    alert("Payment cannot exceed balance.");
+
+    return;
+  }
+
+  // Dates
   const today =
     new Date().toISOString().split("T")[0];
 
-  // Original sale date
   const saleDate =
     new Date(sale.date).toISOString().split("T")[0];
 
-  // ✅ If debt cleared SAME DAY
-  if(today === saleDate){
+  // Update original sale
+  sale.amountPaid =
+    (parseFloat(sale.amountPaid) || 0)
+    + paymentAmount;
 
-    // Just complete original sale
-    sale.amountPaid =
-      (parseFloat(sale.amountPaid) || 0)
-      + remainingBalance;
+  sale.balance =
+    remainingBalance - paymentAmount;
+
+  // Save cleared amount
+  sale.clearedAmount =
+    (parseFloat(sale.clearedAmount) || 0)
+    + paymentAmount;
+
+  sale.clearedDate =
+    new Date().toISOString();
+
+  // Update status
+  if(sale.balance <= 0){
 
     sale.balance = 0;
 
     sale.status = "PAID";
 
-    sale.clearedDate =
-      new Date().toISOString();
-
-    sale.clearedAmount =
-      remainingBalance;
-
   } else {
 
-    // ✅ Different day → create separate debt payment record
+    sale.status = "PARTIAL";
+  }
+
+  // ✅ Create separate payment record
+  // ONLY if payment happens on another day
+  if(today !== saleDate){
 
     const debtPayment = {
 
@@ -646,16 +681,21 @@ function markAsPaid(index){
       product: sale.product,
 
       customer:
-        sale.customer || sale.debtor || "Walk-in Customer",
+        sale.customer ||
+        sale.debtor ||
+        "Walk-in Customer",
 
       debtor:
-        sale.debtor || sale.customer || "Walk-in Customer",
+        sale.debtor ||
+        sale.customer ||
+        "Walk-in Customer",
 
       qty: 0,
 
-      total: remainingBalance,
+      // only paid amount becomes today's sale
+      total: paymentAmount,
 
-      amountPaid: remainingBalance,
+      amountPaid: paymentAmount,
 
       balance: 0,
 
@@ -669,20 +709,7 @@ function markAsPaid(index){
 
     };
 
-    // Keep original sale unchanged
-    sale.balance = 0;
-
-    sale.status = "PAID";
-
-    sale.clearedDate =
-      new Date().toISOString();
-
-    sale.clearedAmount =
-      remainingBalance;
-
-    // Add separate transaction
     allSales.unshift(debtPayment);
-
   }
 
   // Save
@@ -695,10 +722,18 @@ function markAsPaid(index){
 
   updateSummary();
 
-  alert("✅ Debt cleared successfully!");
+  if(sale.balance > 0){
+
+    alert(
+      `✅ Partial payment recorded.\nRemaining balance: Ksh ${sale.balance}`
+    );
+
+  } else {
+
+    alert("✅ Debt fully cleared!");
+  }
 
 }
-
 function downloadPDF(){
 
   const element = document.body;
