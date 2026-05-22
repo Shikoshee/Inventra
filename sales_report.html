@@ -597,21 +597,64 @@ function markAsPaid(index){
 
   if(!confirm("Mark this debt as paid?")) return;
 
-  allSales[index].status = "PAID";
+  const sale = allSales[index];
 
-  allSales[index].amountPaid =
-    (parseFloat(allSales[index].amountPaid) || 0)
-    +
-    (parseFloat(allSales[index].balance) || 0);
+  const remainingBalance =
+    parseFloat(sale.balance) || 0;
 
-  allSales[index].balance = 0;
+  if(remainingBalance <= 0){
+    alert("No outstanding balance.");
+    return;
+  }
 
-  // ✅ Update date to current date/time
-  allSales[index].date = new Date().toISOString();
+  // ✅ Create NEW debt payment record
+  const debtPayment = {
 
-  // ✅ Save cleared date separately
-  allSales[index].clearedDate = new Date().toISOString();
+    receiptNo: sale.receiptNo,
 
+    product: sale.product,
+
+    customer:
+      sale.customer || sale.debtor || "Walk-in Customer",
+
+    debtor:
+      sale.debtor || sale.customer || "Walk-in Customer",
+
+    qty: 0,
+
+    // ONLY the debt amount becomes today's sale
+    total: remainingBalance,
+
+    amountPaid: remainingBalance,
+
+    balance: 0,
+
+    payment: "Debt Clearance",
+
+    status: "PAID",
+
+    date: new Date().toISOString(),
+
+    clearedDate: new Date().toISOString()
+
+  };
+
+  // ✅ Update original sale
+  sale.amountPaid =
+    (parseFloat(sale.amountPaid) || 0)
+    + remainingBalance;
+
+  sale.balance = 0;
+
+  sale.status = "PAID";
+
+  // ❌ DO NOT change original sale date
+  // sale.date stays untouched
+
+  // ✅ Add debt payment as new record
+  allSales.unshift(debtPayment);
+6
+  // Save
   localStorage.setItem(
     "allSales",
     JSON.stringify(allSales)
@@ -624,6 +667,7 @@ function markAsPaid(index){
   alert("✅ Debt cleared successfully!");
 
 }
+
 function downloadPDF(){
 
   const element = document.body;
