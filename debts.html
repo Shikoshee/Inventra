@@ -430,9 +430,9 @@
 
 
         const status =
-  d.status === "PAID"
-  ? "PAID"
-  : "UNPAID";
+  d.balance > 0
+  ? "PARTIAL"
+  : "PAID";
 
       const clearedDate = d.clearedDate || "-";
 
@@ -472,10 +472,10 @@
 
           <td>
             ${
-              status === "UNPAID"
-              ? `<span class="badge badge-unpaid">UNPAID</span>`
-              : `<span class="badge badge-paid">PAID</span>`
-            }
+  status === "PARTIAL"
+  ? `<span class="badge badge-unpaid">PARTIAL</span>`
+  : `<span class="badge badge-paid">PAID</span>`
+}
           </td>
 
           <td>
@@ -521,8 +521,6 @@
   // Mark debt as paid
   function markAsPaid(index){
 
-  if(!confirm("Mark this debt as paid?")) return;
-
   const searchValue =
     document.getElementById("searchDebtor")
     ?.value
@@ -530,23 +528,22 @@
 
   const debts = allSales.filter(s => {
 
-  const hasDebt =
-    (parseFloat(s.balance) || 0) > 0;
+    const hasDebt =
+      (parseFloat(s.balance) || 0) > 0;
 
-  // Include cleared debts too
-  const wasCleared =
-    s.status === "PAID" &&
-    s.clearedDate;
+    const wasCleared =
+      s.status === "PAID" &&
+      s.clearedDate;
 
-  const debtorName =
-    (s.debtor || "").toLowerCase();
+    const debtorName =
+      (s.debtor || "").toLowerCase();
 
-  return (
-    (hasDebt || wasCleared) &&
-    debtorName.includes(searchValue)
-  );
+    return (
+      (hasDebt || wasCleared) &&
+      debtorName.includes(searchValue)
+    );
 
-});
+  });
 
   const sale = debts[index];
 
@@ -562,21 +559,126 @@
 
   if(originalIndex === -1) return;
 
-  // SAME LOGIC AS SALES REPORT
+  const currentSale =
+    allSales[originalIndex];
 
-  allSales[originalIndex].status = "PAID";
+  const remainingBalance =
+    parseFloat(currentSale.balance) || 0;
 
-  allSales[originalIndex].amountPaid =
-    (parseFloat(allSales[originalIndex].amountPaid) || 0)
-    +
-    (parseFloat(allSales[originalIndex].balance) || 0);
+  if(remainingBalance <= 0){
 
-  allSales[originalIndex].balance = 0;
+    alert("No outstanding balance.");
 
-  // SAVE CLEARED DATE
-  allSales[originalIndex].clearedDate =
+    return;
+  }
+
+  // Ask amount customer is paying
+  const paymentInput = prompt(
+    `Outstanding balance is Ksh ${remainingBalance}\n\nEnter amount paid:`
+  );
+
+  if(paymentInput === null) return;
+
+  const paymentAmount =
+    parseFloat(paymentInput);
+
+  // Validation
+  if(
+    isNaN(paymentAmount) ||
+    paymentAmount <= 0
+  ){
+
+    alert("Enter a valid payment amount.");
+
+    return;
+  }
+
+  if(paymentAmount > remainingBalance){
+
+    alert("Payment cannot exceed balance.");
+
+    return;
+  }
+
+  // Dates
+  const today =
+    new Date().toISOString().split("T")[0];
+
+  const saleDate =
+    new Date(currentSale.date)
+    .toISOString()
+    .split("T")[0];
+
+  // Update original sale
+  currentSale.amountPaid =
+    (parseFloat(currentSale.amountPaid) || 0)
+    + paymentAmount;
+
+  currentSale.balance =
+    remainingBalance - paymentAmount;
+
+  // Save cleared amount
+  currentSale.clearedAmount =
+    (parseFloat(currentSale.clearedAmount) || 0)
+    + paymentAmount;
+
+  currentSale.clearedDate =
     new Date().toISOString();
 
+  // Status update
+  if(currentSale.balance <= 0){
+
+    currentSale.balance = 0;
+
+    currentSale.status = "PAID";
+
+  } else {
+
+    currentSale.status = "PARTIAL";
+  }
+
+  // Create separate transaction
+  // ONLY if payment made on different day
+  if(today !== saleDate){
+
+    const debtPayment = {
+
+      receiptNo: currentSale.receiptNo,
+
+      product: currentSale.product,
+
+      customer:
+        currentSale.customer ||
+        currentSale.debtor ||
+        "Walk-in Customer",
+
+      debtor:
+        currentSale.debtor ||
+        currentSale.customer ||
+        "Walk-in Customer",
+
+      qty: 0,
+
+      total: paymentAmount,
+
+      amountPaid: paymentAmount,
+
+      balance: 0,
+
+      payment: "Debt Clearance",
+
+      status: "PAID",
+
+      date: new Date().toISOString(),
+
+      clearedDate: new Date().toISOString()
+
+    };
+
+    allSales.unshift(debtPayment);
+  }
+
+  // Save
   localStorage.setItem(
     "allSales",
     JSON.stringify(allSales)
@@ -586,48 +688,59 @@
 
   updateDebtTotals();
 
-  alert("✅ Debt cleared successfully!");
+  if(currentSale.balance > 0){
+
+    alert(
+      `✅ Partial payment recorded.\nRemaining balance: Ksh ${currentSale.balance}`
+    );
+
+  } else {
+
+    alert("✅ Debt fully cleared!");
+  }
 
 }
-
   // Update summary
-  function updateDebtTotals() {
+  // Update summary
+function updateDebtTotals() {
 
-    let totalDebt = 0;
-    let totalCleared = 0;
+  let totalDebt = 0;
+  let totalCleared = 0;
 
-    const debtors = new Set();
+  const debtors = new Set();
 
-    allSales.forEach(s => {
+  allSales.forEach(s => {
 
-      const balance = parseFloat(s.balance) || 0;
+    const balance =
+      parseFloat(s.balance) || 0;
 
-      if (balance > 0) {
+    // Outstanding debt
+    if(balance > 0){
 
-        totalDebt += balance;
+      totalDebt += balance;
 
-        if (s.debtor) {
-          debtors.add(s.debtor);
-        }
+      if(s.debtor){
+        debtors.add(s.debtor);
       }
 
-      if (s.status === "PAID" && s.clearedDate) {
+    }
 
-        totalCleared +=
-          parseFloat(s.clearedAmount) || 0;
-      }
+    // ✅ Count ALL cleared amounts
+    // including PARTIAL and PAID
+    totalCleared +=
+      parseFloat(s.clearedAmount) || 0;
 
-    });
+  });
 
-    document.getElementById("totalDebt").innerText =
-      `Ksh ${totalDebt.toFixed(2)}`;
+  document.getElementById("totalDebt").innerText =
+    `Ksh ${totalDebt.toFixed(2)}`;
 
-    document.getElementById("totalCleared").innerText =
-      `Ksh ${totalCleared.toFixed(2)}`;
+  document.getElementById("totalCleared").innerText =
+    `Ksh ${totalCleared.toFixed(2)}`;
 
-    document.getElementById("totalDebtors").innerText =
-      debtors.size;
-  }
+  document.getElementById("totalDebtors").innerText =
+    debtors.size;
+}
 
   // Dynamic back button
   document.addEventListener("DOMContentLoaded", () => {
