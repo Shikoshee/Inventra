@@ -603,57 +603,88 @@ function markAsPaid(index){
     parseFloat(sale.balance) || 0;
 
   if(remainingBalance <= 0){
+
     alert("No outstanding balance.");
+
     return;
   }
 
-  // ✅ Create NEW debt payment record
-  const debtPayment = {
+  // Today's date
+  const today =
+    new Date().toISOString().split("T")[0];
 
-    receiptNo: sale.receiptNo,
+  // Original sale date
+  const saleDate =
+    new Date(sale.date).toISOString().split("T")[0];
 
-    product: sale.product,
+  // ✅ If debt cleared SAME DAY
+  if(today === saleDate){
 
-    customer:
-      sale.customer || sale.debtor || "Walk-in Customer",
+    // Just complete original sale
+    sale.amountPaid =
+      (parseFloat(sale.amountPaid) || 0)
+      + remainingBalance;
 
-    debtor:
-      sale.debtor || sale.customer || "Walk-in Customer",
+    sale.balance = 0;
 
-    qty: 0,
+    sale.status = "PAID";
 
-    // ONLY the debt amount becomes today's sale
-    total: remainingBalance,
+    sale.clearedDate =
+      new Date().toISOString();
 
-    amountPaid: remainingBalance,
+    sale.clearedAmount =
+      remainingBalance;
 
-    balance: 0,
+  } else {
 
-    payment: "Debt Clearance",
+    // ✅ Different day → create separate debt payment record
 
-    status: "PAID",
+    const debtPayment = {
 
-    date: new Date().toISOString(),
+      receiptNo: sale.receiptNo,
 
-    clearedDate: new Date().toISOString()
+      product: sale.product,
 
-  };
+      customer:
+        sale.customer || sale.debtor || "Walk-in Customer",
 
-  // ✅ Update original sale
-  sale.amountPaid =
-    (parseFloat(sale.amountPaid) || 0)
-    + remainingBalance;
+      debtor:
+        sale.debtor || sale.customer || "Walk-in Customer",
 
-  sale.balance = 0;
+      qty: 0,
 
-  sale.status = "PAID";
+      total: remainingBalance,
 
-  // ❌ DO NOT change original sale date
-  // sale.date stays untouched
+      amountPaid: remainingBalance,
 
-  // ✅ Add debt payment as new record
-  allSales.unshift(debtPayment);
-6
+      balance: 0,
+
+      payment: "Debt Clearance",
+
+      status: "PAID",
+
+      date: new Date().toISOString(),
+
+      clearedDate: new Date().toISOString()
+
+    };
+
+    // Keep original sale unchanged
+    sale.balance = 0;
+
+    sale.status = "PAID";
+
+    sale.clearedDate =
+      new Date().toISOString();
+
+    sale.clearedAmount =
+      remainingBalance;
+
+    // Add separate transaction
+    allSales.unshift(debtPayment);
+
+  }
+
   // Save
   localStorage.setItem(
     "allSales",
