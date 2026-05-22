@@ -374,12 +374,25 @@
 
     const debts = allSales.filter(s => {
 
-      const hasDebt = (parseFloat(s.balance) || 0) > 0;
-      const debtorName = (s.debtor || "").toLowerCase();
+  // Unpaid debts
+  const hasDebt =
+    (parseFloat(s.balance) || 0) > 0;
 
-      return hasDebt && debtorName.includes(searchValue);
+  // Cleared debts
+  const wasCleared =
+    s.status === "PAID" &&
+    s.clearedDate;
 
-    });
+  const debtorName =
+    (s.debtor || "").toLowerCase();
+
+  // Show both unpaid and paid debts
+  return (
+    (hasDebt || wasCleared) &&
+    debtorName.includes(searchValue)
+  );
+
+});
 
     if (!debts.length) {
 
@@ -415,7 +428,8 @@
 
     debts.forEach((d, index) => {
 
-       const status =
+
+        const status =
   d.status === "PAID"
   ? "PAID"
   : "UNPAID";
@@ -433,10 +447,15 @@
 
           <td>Ksh ${Number(d.total || 0).toFixed(2)}</td>
 
-          <td class="danger-text">
-            <strong>Ksh ${Number(d.balance || 0).toFixed(2)}</strong>
-          </td>
-
+          <td class="${
+  (parseFloat(d.balance) || 0) > 0
+  ? 'danger-text'
+  : 'success-text'
+}">
+  <strong>
+    Ksh ${Number(d.balance || 0).toFixed(2)}
+  </strong>
+</td>
           <td>${d.payment}</td>
 
           <td>${d.debtor || "N/A"}</td>
@@ -511,16 +530,23 @@
 
   const debts = allSales.filter(s => {
 
-    const hasDebt =
-      (parseFloat(s.balance) || 0) > 0;
+  const hasDebt =
+    (parseFloat(s.balance) || 0) > 0;
 
-    const debtorName =
-      (s.debtor || "").toLowerCase();
+  // Include cleared debts too
+  const wasCleared =
+    s.status === "PAID" &&
+    s.clearedDate;
 
-    return hasDebt &&
-      debtorName.includes(searchValue);
+  const debtorName =
+    (s.debtor || "").toLowerCase();
 
-  });
+  return (
+    (hasDebt || wasCleared) &&
+    debtorName.includes(searchValue)
+  );
+
+});
 
   const sale = debts[index];
 
