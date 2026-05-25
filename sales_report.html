@@ -178,6 +178,25 @@ th{
   color:#777;
 }
 
+.summary-toggle{
+  margin-top:10px;
+  padding:8px 12px;
+  border:none;
+  border-radius:6px;
+  background:#007BFF;
+  color:white;
+  cursor:pointer;
+  font-size:14px;
+}
+
+.summary-toggle:hover{
+  opacity:0.9;
+}
+
+.hidden-summary{
+  display:none;
+}
+
 </style>
 </head>
 
@@ -487,41 +506,120 @@ function updateSummary(data = allSales){
 
   // DAILY SUMMARY
 
-  const dailyContainer =
-    document.getElementById("dailySummary");
+  // DAILY SUMMARY
 
-  dailyContainer.innerHTML = "";
+const dailyContainer =
+  document.getElementById("dailySummary");
 
-  Object.keys(daily)
-  .sort((a,b) => new Date(b)-new Date(a))
-  .forEach(day => {
+dailyContainer.innerHTML = "";
+
+const sortedDays = Object.keys(daily)
+.sort((a,b) => new Date(b)-new Date(a));
+
+if(sortedDays.length){
+
+  // Show latest/current day only
+  const latestDay = sortedDays[0];
+
+  dailyContainer.innerHTML += `
+
+    <div class="daily-card">
+
+      <strong>${latestDay} (Current)</strong>
+
+      <p>
+        Sales:
+        ${formatMoney(daily[latestDay].sales)}
+      </p>
+
+      <p>
+        Paid:
+        ${formatMoney(daily[latestDay].paid)}
+      </p>
+
+      <p>
+        Debt:
+        ${formatMoney(daily[latestDay].debt)}
+      </p>
+
+    </div>
+
+  `;
+
+  // Button to expand all reports
+  if(sortedDays.length > 1){
 
     dailyContainer.innerHTML += `
 
-      <div class="daily-card">
+      <button
+        class="summary-toggle"
+        onclick="toggleDailyReports()"
+        id="toggleBtn"
+      >
+        + Show All Reports
+      </button>
 
-        <strong>${day}</strong>
-
-        <p>
-          Sales:
-          ${formatMoney(daily[day].sales)}
-        </p>
-
-        <p>
-          Paid:
-          ${formatMoney(daily[day].paid)}
-        </p>
-
-        <p>
-          Debt:
-          ${formatMoney(daily[day].debt)}
-        </p>
-
-      </div>
+      <div id="allDailyReports" class="hidden-summary"></div>
 
     `;
 
-  });
+    const allReports =
+      document.getElementById("allDailyReports");
+
+    sortedDays.slice(1).forEach(day => {
+
+      allReports.innerHTML += `
+
+        <div class="daily-card">
+
+          <strong>${day}</strong>
+
+          <p>
+            Sales:
+            ${formatMoney(daily[day].sales)}
+          </p>
+
+          <p>
+            Paid:
+            ${formatMoney(daily[day].paid)}
+          </p>
+
+          <p>
+            Debt:
+            ${formatMoney(daily[day].debt)}
+          </p>
+
+        </div>
+
+      `;
+
+    });
+
+  }
+
+}
+}
+function toggleDailyReports(){
+
+  const reports =
+    document.getElementById("allDailyReports");
+
+  const btn =
+    document.getElementById("toggleBtn");
+
+  if(reports.classList.contains("hidden-summary")){
+
+    reports.classList.remove("hidden-summary");
+
+    btn.innerHTML = "− Hide Reports";
+
+  } else {
+
+    reports.classList.add("hidden-summary");
+
+    btn.innerHTML = "+ Show All Reports";
+
+  }
 
 }
 
