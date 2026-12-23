@@ -1,1043 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Sell Products</title>
-
-<style>
-
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
-body{
-  font-family:Arial,sans-serif;
-  background:#f4f6f9;
-  padding:15px;
-  color:#333;
-}
-
-h1{
-  text-align:center;
-  margin-bottom:20px;
-}
-
-.section{
-  background:#fff;
-  padding:15px;
-  border-radius:10px;
-  margin-bottom:15px;
-  box-shadow:0 2px 5px rgba(0,0,0,0.08);
-}
-
-.section h3{
-  margin-bottom:10px;
-  color:#007BFF;
-}
-
-.product-card{
-  border:1px solid #ddd;
-  border-radius:8px;
-  padding:15px;
-  margin-bottom:15px;
-  background:#fafafa;
-}
-
-.low-stock{
-  color:red;
-  font-weight:bold;
-}
-
-input,
-select{
-  width:100%;
-  padding:10px;
-  margin-top:8px;
-  margin-bottom:12px;
-  border:1px solid #ccc;
-  border-radius:6px;
-  font-size:15px;
-}
-
-.btn{
-  width:100%;
-  padding:12px;
-  border:none;
-  border-radius:6px;
-  font-size:16px;
-  cursor:pointer;
-  margin-top:10px;
-  transition:0.3s;
-}
-
-.btn-sell{
-  background:#28a745;
-  color:white;
-}
-
-.btn-print{
-  background:#ff9800;
-  color:white;
-}
-
-.btn-back{
-  background:#007BFF;
-  color:white;
-}
-
-.btn:hover{
-  opacity:0.9;
-}
-
-.summary{
-  font-size:18px;
-  margin-top:10px;
-}
-
-.hidden{
-  display:none;
-}
-
-.search-box{
-  margin-bottom:15px;
-}
-.weight-group{
-  display:flex;
-  gap:10px;
-  margin-bottom:10px;
-}
-
-.weight-group input,
-.weight-group select{
-  flex:1;
-  padding:10px;
-}
-
-@media(max-width:768px){
-  body{
-    padding:10px;
-  }
-}
-#searchResults{
-  margin-top:10px;
-  max-height:250px;
-  overflow-y:auto;
-}
-
-.search-item{
-  padding:10px;
-  background:#f1f1f1;
-  border-radius:6px;
-  margin-bottom:5px;
-  cursor:pointer;
-  transition:0.2s;
-}
-
-.search-item:hover{
-  background:#dbeafe;
-}
-
-
-.dashboard-btn {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  background: #007BFF;
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 5px;
-  font-weight: bold;
-  text-decoration: none;
-  transition: background 0.3s;
-}
-.dashboard-btn:hover {
-  background: #0056b3;
-}
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell – Inventra</title>
+  <link rel="preconnect" href="https://quhorqxtzhpuxeujgxfw.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1B2A41">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Inventra">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.57.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <script>try { if (localStorage.getItem("inv_sb_collapsed") === "1") document.documentElement.classList.add("sb-collapsed"); } catch (_) {}</script>
+  <script src="./modal.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault(); window._installPrompt = e;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "flex");
+    });
+    window.addEventListener("appinstalled", () => {
+      window._installPrompt = null;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "none");
+    });
+  </script>
 </head>
-<body>
-  <a href="#" class="dashboard-btn" onclick="openAdminDashboard(event)">🏠 Dashboard</a>
-
-<h1>🛒 Sell Products</h1>
-
-<!-- SEARCH -->
-<div class="section">
-  <h3>Search Product</h3>
-  <input type="text" id="searchProduct" placeholder="Search product...">
-</div>
-
-<!-- PRODUCTS -->
-<div class="section">
-  <h3>Products</h3>
-  <div class="section">
-
-      <h3> Add & Remove Products </h3>
-
-
- 
-  <div id="searchResults"></div>
-
-</div>
-  <div id="sellContainer"></div>
-</div>
-
-<!-- CUSTOMER -->
-<div class="section">
-  <h3>Customer Details</h3>
-
-  <label>Customer Name</label>
-  <input type="text" id="customerName" placeholder="Walk-in Customer">
-
-  <label>Sale Type</label>
-  <select id="saleType">
-    <option value="Retail">Retail</option>
-    <option value="Wholesale">Wholesale</option>
-  </select>
-
-  <div id="wholesaleField" class="hidden">
-    <label>Wholesale Shop Name</label>
-    <input type="text" id="wholesaleShop" placeholder="Enter shop name">
+<body class="has-sidebar">
+<header class="mobile-bar">
+  <button type="button" onclick="toggleSidebar()" aria-label="Open menu"><i class="ti ti-menu-2"></i></button>
+  <span class="mb-title sidebar-logo-text">Inventra</span>
+</header>
+<aside class="sidebar" id="sidebar" aria-label="Main menu">
+  <div class="sb-brand">
+    <span class="sb-mark" aria-hidden="true">I</span>
+    <div class="sb-brand-text"><div class="sidebar-logo-text">Inventra</div><div class="sb-sub" id="sbSub"></div></div>
+    <button type="button" class="sb-collapse" onclick="collapseSidebar()" aria-label="Collapse menu" title="Collapse menu (Ctrl+B)"><i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i></button>
+  </div>
+  <div id="sidebarContext"></div>
+  <nav id="sidebarLinks"></nav>
+  <div class="sidebar-spacer"></div>
+  <div class="sb-user" id="sbUser"></div>
+  <a href="#" class="logout-link" title="Log out"><i class="ti ti-logout" aria-hidden="true"></i><span class="nav-label">Log out</span></a>
+</aside>
+<div class="sb-backdrop" onclick="toggleSidebar()"></div>
+<main class="main-content">
+  <div class="page-head">
+    <div><h1>Sell</h1><p class="sub"><span class="branch-tag" id="branchLabel"></span> <span class="kbd-hints"><span class="kbd">F2</span> scan &nbsp; <span class="kbd">F9</span> confirm &nbsp; <span class="kbd">F10</span> confirm and print</span></p></div>
+    <div class="page-actions"><button class="btn btn-ghost" onclick="goBack()"><i class="ti ti-arrow-left"></i>Back to stock</button></div>
   </div>
 
-</div>
+  <div class="till">
+    <section class="till-main">
+      <div class="panel">
+        <div class="scan-box">
+          <div class="scan-row">
+            <div class="search-field"><i class="ti ti-barcode"></i>
+              <input type="text" id="scanInput" class="scan-input" placeholder="Scan a barcode or type a product code, then press Enter" autocomplete="off" aria-label="Scan barcode"></div>
+            <button type="button" class="btn btn-primary scan-cam" id="scanCam"><i class="ti ti-camera"></i>Camera</button>
+          </div>
+        </div>
+        <div class="search-field" style="margin-top:10px"><i class="ti ti-search"></i>
+          <input type="search" id="searchProduct" placeholder="Or search by product name or category" autocomplete="off" aria-label="Search products"></div>
+        <div id="searchResults"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Items</h2></div>
+        <div id="sellContainer"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Customer</h2></div>
+        <div class="form-grid">
+          <div class="field"><label for="customerName">Customer name</label><input type="text" id="customerName" placeholder="Optional" maxlength="120"></div>
+          <div class="field"><label for="saleType">Price list</label>
+            <select id="saleType"><option value="Retail">Retail</option><option value="Wholesale">Wholesale</option></select></div>
+          <div class="field full hidden" id="wholesaleField"><label for="wholesaleShop">Wholesale customer or shop</label><input type="text" id="wholesaleShop" maxlength="120"></div>
+        </div>
+        <div id="rxField" class="hidden rx-box">
+          <div class="form-grid">
+            <div class="field"><label for="rxRef">Prescription number (required for Rx items)</label><input type="text" id="rxRef" maxlength="60"></div>
+            <div class="field"><label for="rxPrescriber">Prescriber or clinic</label><input type="text" id="rxPrescriber" maxlength="120"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<!-- PAYMENT -->
-<div class="section">
-  <h3>Payment Details</h3>
-
-  <label>Payment Method</label>
-  <select id="payment">
-    <option value="Cash">Cash</option>
-    <option value="Mpesa">Mpesa</option>
-    <option value="Card">Card</option>
-    <option value="Debt">Debt</option>
-  </select>
-
-  <div id="debtorField" class="hidden">
-    <label>Debtor Name</label>
-    <input type="text" id="debtorName" placeholder="Enter debtor name">
+    <aside class="till-side">
+      <div class="receipt">
+        <div class="receipt-label">Total to pay</div>
+        <div class="receipt-total" id="grandTotal">0.00</div>
+        <p class="summary"><strong>Subtotal</strong> <span id="subTotal">0</span></p>
+        <p class="summary"><strong>Discounts</strong> <span id="discTotal">0</span></p>
+        <p class="summary hidden" id="vatRow"><strong>VAT included</strong> <span id="vatTotal">0</span></p>
+        <p class="summary"><strong>Paid now</strong> <span id="paidNow">0</span></p>
+        <p class="summary change" id="changeRow"><strong>Change to give</strong> <span id="change">0</span></p>
+        <p class="summary balance"><strong>Balance owed</strong> <span id="balance">0</span></p>
+      </div>
+      <div class="panel">
+        <div class="pay-methods" id="payMethods" role="group" aria-label="Payment method">
+          <button type="button" data-m="Cash">Cash</button><button type="button" data-m="Mpesa">M-Pesa</button>
+          <button type="button" data-m="Card">Card</button><button type="button" data-m="Debt">Debt</button>
+        </div>
+        <select id="payment" class="hidden" aria-hidden="true">
+          <option value="Cash">Cash</option><option value="Mpesa">M-Pesa</option><option value="Card">Card</option><option value="Debt">Debt (pay later)</option>
+        </select>
+        <div id="mpesaField" class="hidden">
+          <p class="hint" id="mpesaPayTo"></p>
+          <div class="field"><label for="mpesaPhone">Customer phone number</label><input type="tel" id="mpesaPhone" placeholder="07XXXXXXXX"></div>
+          <button type="button" class="btn btn-primary btn-block" id="mpesaPromptBtn" onclick="triggerMpesaPrompt()"><i class="ti ti-device-mobile-message"></i>Send M-Pesa prompt</button>
+          <div id="mpesaStatus" class="mpesa-status hidden"></div>
+          <div id="mpesaUnused" class="hidden"></div>
+          <div class="field" style="margin-top:10px"><label for="mpesaCode">M-Pesa code <small id="mpesaCodeHint">(fills in by itself when paid, or type it from the SMS)</small></label>
+            <input type="text" id="mpesaCode" placeholder="e.g. SKL3ABCD12" maxlength="12" style="text-transform:uppercase"></div>
+        </div>
+        <div class="field"><label for="amountPaid" id="amountLabel">Cash received</label>
+          <div style="display:flex;gap:8px"><input type="number" id="amountPaid" min="0" step="0.01" placeholder="0.00" inputmode="decimal">
+          <button type="button" class="btn btn-secondary" id="payFullBtn">Exact</button></div></div>
+        <div id="debtorField" class="hidden">
+          <div class="field"><label for="debtorName">Debtor name (required for any balance)</label><input type="text" id="debtorName" maxlength="120"></div>
+          <div class="field"><label for="debtorPhone">Debtor phone</label><input type="tel" id="debtorPhone" placeholder="07XXXXXXXX"></div>
+        </div>
+        <div id="formErrors" class="form-errors"></div>
+        <div class="till-actions" style="margin-top:10px">
+          <button class="btn btn-sell btn-lg" onclick="handleSale(false)"><i class="ti ti-check"></i>Confirm sale</button>
+          <button class="btn btn-print" onclick="handleSale(true)"><i class="ti ti-printer"></i>Confirm and print receipt</button>
+        </div>
+      </div>
+    </aside>
   </div>
 
-  <label>Amount Paid (Ksh)</label>
-  <input type="number" id="amountPaid" value="0">
-
-</div>
-
-<!-- SUMMARY -->
-<div class="section">
-
-  <h3>Sale Summary</h3>
-
-  <p class="summary">
-    <strong>Total:</strong>
-    <span id="grandTotal">Ksh 0.00</span>
-  </p>
-
-  <p class="summary">
-    <strong>Balance:</strong>
-    <span id="balance">Ksh 0.00</span>
-  </p>
-
-</div>
-
-<!-- BUTTONS -->
-<div class="section">
-
-  <button class="btn btn-sell" onclick="handleSale(false)">
-    ✅ Confirm Sale
-  </button>
-
-  <button class="btn btn-print" onclick="handleSale(true)">
-    🧾 Confirm & Print
-  </button>
-
-  <button class="btn btn-back" onclick="goBack()">
-    ⬅ Back to Stock
-  </button>
-
-</div>
-
-<script>
-
-let products = JSON.parse(localStorage.getItem("products")) || [];
-
-let saleCompleted = false;
-
-const container = document.getElementById("sellContainer");
-const searchInput = document.getElementById("searchProduct");
-
-const searchResults = document.getElementById("searchResults");
-
-searchInput.addEventListener("input", function(){
-
-  const value = this.value.toLowerCase();
-
-  searchResults.innerHTML = "";
-
-  if(!value) return;
-
-  const filtered = products.filter(product =>
-    product.productName.toLowerCase().includes(value)
-  );
-
-  filtered.forEach(product => {
-
-    const index = products.indexOf(product);
-
-    const item = document.createElement("div");
-
-    item.className = "search-item";
-
-    item.innerHTML = `
-      ${product.productName}
-      (${product.quantity} in stock)
-    `;
-
-    item.onclick = () => addToCart(index);
-
-    searchResults.appendChild(item);
-
-  });
-
-});
-
-function addToCart(index){
-
-  if(selectedProducts.includes(index)){
-    alert("Product already added!");
-    return;
-  }
-
-  selectedProducts.push(index);
-
-  renderProducts();
-
-  searchInput.value = "";
-
-  searchResults.innerHTML = "";
-
-}
-
-function removeProduct(index){
-
-  selectedProducts =
-    selectedProducts.filter(i => i !== index);
-
-  renderProducts();
-  // Auto-load selected products from Stock page
-if(selectedProducts.length > 0){
-  renderProducts();
-}
-
-}
-
-function formatMoney(amount){
-  return new Intl.NumberFormat('en-KE', {
-    style:'currency',
-    currency:'KES'
-  }).format(amount);
-}
-
-let selectedProducts =
-  JSON.parse(localStorage.getItem("sellIndices")) || [];
-function renderProducts(){
-
-  container.innerHTML = "";
-
-  selectedProducts.forEach(index => {
-
-    const p = products[index];
-
-    const card = document.createElement("div");
-
-    card.className = "product-card";
-
-    card.innerHTML = `
-
-      <h3>${p.productName}</h3>
-
-      ${p.quantity <= 5
-        ? `<p class="low-stock">⚠ Low Stock</p>`
-        : ""
-      }
-
-      <p><strong>Available:</strong> ${p.quantity}</p>
-
-      <p><strong>Retail:</strong> ${formatMoney(p.retailPrice)}</p>
-
-      <p><strong>Wholesale:</strong>
-      ${formatMoney(p.wholesalePrice || 0)}</p>
-
-      <label>Quantity</label>
-
-      <input
-        type="number"
-        class="qtyInput"
-        min="0"
-        max="${p.quantity}"
-        value="1"
-        data-index="${index}"
-      >
-
-      <label>Discount</label>
-
-      <input
-        type="number"
-        class="discountInput"
-        min="0"
-        value="0"
-      >
-
-      <p>
-        <strong>Line Total:</strong>
-        <span class="lineTotal">Ksh 0.00</span>
-      </p>
-
-      <button
-        class="btn"
-        style="background:red;color:white;"
-        onclick="removeProduct(${index})"
-      >
-        Remove
-      </button>
-
-    `;
-
-    container.appendChild(card);
-
-  });
-
-  updateTotals();
-
-}
-
-renderProducts();
-function updateTotals(){
-
-  let grandTotal = 0;
-
-  const saleType =
-    document.getElementById("saleType").value;
-
-  document.querySelectorAll(".product-card")
-  .forEach(card => {
-
-    const qtyInput =
-      card.querySelector(".qtyInput");
-
-    const discountInput =
-      card.querySelector(".discountInput");
-
-    const lineTotalText =
-      card.querySelector(".lineTotal");
-
-    const index =
-      parseInt(qtyInput.dataset.index);
-
-    const product = products[index];
-
-    if(!product) return;
-
-    const qty =
-      parseInt(qtyInput.value) || 0;
-
-    // ✅ Use wholesale price when wholesale selected
-    const price =
-      saleType === "Wholesale"
-      ? parseFloat(
-          product.wholesalePrice ||
-          product.retailPrice ||
-          0
-        )
-      : parseFloat(
-          product.retailPrice || 0
-        );
-
-    let discount =
-      parseFloat(discountInput.value) || 0;
-
-    let total = qty * price;
-
-    // ✅ Prevent discount bigger than total
-    if(discount > total){
-
-      discount = total;
-
-      discountInput.value = total;
-
-    }
-
-    total -= discount;
-
-    // ✅ Prevent negative totals
-    if(total < 0){
-      total = 0;
-    }
-
-    lineTotalText.innerText =
-      formatMoney(total);
-
-    grandTotal += total;
-
-  });
-
-  const amountPaid =
-    parseFloat(
-      document.getElementById("amountPaid").value
-    ) || 0;
-
-  // ✅ Prevent overpayment
-  if(amountPaid > grandTotal){
-
-    document.getElementById("amountPaid").value =
-      grandTotal;
-
-  }
-
-  const finalPaid =
-    parseFloat(
-      document.getElementById("amountPaid").value
-    ) || 0;
-
-  const balance = grandTotal - finalPaid;
-
-  document.getElementById("grandTotal").innerText =
-    formatMoney(grandTotal);
-
-  document.getElementById("balance").innerText =
-    formatMoney(balance > 0 ? balance : 0);
-
-  // ✅ Auto toggle debtor field
-  toggleDebtorField();
-
-  // ✅ Auto toggle wholesale field
-  toggleWholesaleField();
-
-}
-
-function toggleWholesaleField(){
-
-  const saleType =
-    document.getElementById("saleType").value;
-
-  const wholesaleField =
-    document.getElementById("wholesaleField");
-
-  wholesaleField.classList.toggle(
-    "hidden",
-    saleType !== "Wholesale"
-  );
-
-}
-
-function toggleDebtorField(){
-
-  const payment =
-    document.getElementById("payment").value;
-
-  const grandTotalText =
-    document.getElementById("grandTotal").innerText;
-
-  const totalSale =
-    parseFloat(
-      grandTotalText.replace(/[^0-9.-]+/g,"")
-    ) || 0;
-
-  const amountPaid =
-    parseFloat(
-      document.getElementById("amountPaid").value
-    ) || 0;
-
-  const balance =
-    totalSale - amountPaid;
-
-  // ✅ Show debtor field for:
-  // Debt payment OR partial payment
-  const showDebtorField =
-    payment === "Debt" || balance > 0;
-
-  document.getElementById("debtorField")
-    .classList.toggle(
-      "hidden",
-      !showDebtorField
-    );
-
-}
-
-document.addEventListener("input", e => {
-
-  if(
-    e.target.classList.contains("qtyInput") ||
-    e.target.classList.contains("discountInput")
-  ){
-
-    updateTotals();
-
-  }
-
-});
-
-// ✅ Amount paid listener
-document.getElementById("amountPaid")
-.addEventListener("input", () => {
-
-  updateTotals();
-
-});
-
-// ✅ Payment method listener
-document.getElementById("payment")
-.addEventListener("change", () => {
-
-  toggleDebtorField();
-
-});
-
-// ✅ Sale type listener
-document.getElementById("saleType")
-.addEventListener("change", () => {
-
-  toggleWholesaleField();
-
-  updateTotals();
-
-});
-
-// ✅ Run on page load
-toggleWholesaleField();
-
-toggleDebtorField();
-
-updateTotals();
-
-
-document.getElementById("amountPaid")
-.addEventListener("input", () => {
-
-  updateTotals();
-
-  toggleDebtorField();
-
-});
-
-document.getElementById("payment")
-.addEventListener("change", toggleDebtorField);
-
-function toggleDebtorField() {
-
-  const payment = document.getElementById("payment").value;
-
-  const grandTotalText =
-    document.getElementById("grandTotal").innerText;
-
-  const totalSale =
-    parseFloat(grandTotalText.replace(/[^0-9.-]+/g,"")) || 0;
-
-  const amountPaid =
-    parseFloat(document.getElementById("amountPaid").value) || 0;
-
-  const balance = totalSale - amountPaid;
-
-  const showDebtorField =
-    payment === "Debt" || balance > 0;
-
-  document.getElementById("debtorField")
-    .classList.toggle("hidden", !showDebtorField);
-
-}
-
-
-
-function makeSale(){
-
-  if(saleCompleted){
-    alert("Sale already completed!");
-    return null;
-  }
-
-  const paymentMode =
-    document.getElementById("payment").value;
-
-  const saleType =
-    document.getElementById("saleType").value;
-
-  const amountPaid =
-    parseFloat(document.getElementById("amountPaid").value) || 0;
-
-  const customerName =
-    document.getElementById("customerName").value.trim()
-    || "Walk-in Customer";
-
-  const debtorName =
-    document.getElementById("debtorName").value.trim();
-
-  const wholesaleShop =
-    document.getElementById("wholesaleShop").value.trim();
-
-  const grandTotalText =
-    document.getElementById("grandTotal").innerText;
-
-  const totalSale =
-    parseFloat(grandTotalText.replace(/[^0-9.-]+/g,""));
-
-  const balance = totalSale - amountPaid;
-
-  if(totalSale <= 0){
-    alert("No products selected!");
-    return null;
-  }
-
-  if(balance > 0 && debtorName === ""){
-    alert("Enter debtor name.");
-    return null;
-  }
-
-  if(saleType === "Wholesale" && wholesaleShop === ""){
-    alert("Enter wholesale shop name.");
-    return null;
-  }
-
-  let saleDetails = [];
-
-  let remainingPayment = amountPaid;
-
-const receiptNo = "RCPT-" + Date.now();
-
-document.querySelectorAll(".product-card")
-.forEach(card => {
-
-  const qtyInput = card.querySelector(".qtyInput");
-  const discountInput = card.querySelector(".discountInput");
-
-  const qty = parseInt(qtyInput.value) || 0;
-
-  if(qty <= 0) return;
-
-  const index = parseInt(qtyInput.dataset.index);
-
-  const product = products[index];
-
-  if(qty > product.quantity){
-
-    alert(`Insufficient stock for ${product.productName}`);
-
-    return;
-
-  }
-
-  const price =
-    saleType === "Wholesale"
-    ? parseFloat(product.wholesalePrice || product.retailPrice)
-    : parseFloat(product.retailPrice);
-
-  const discount =
-    parseFloat(discountInput.value) || 0;
-
-  const total = (qty * price) - discount;
-
-  // Reduce stock
-  product.quantity -= qty;
-
-  // -----------------------------
-  // DISTRIBUTE PAYMENT
-  // -----------------------------
-
-  let paidForThisItem = 0;
-  let balanceForThisItem = total;
-
-  if(remainingPayment > 0){
-
-    if(remainingPayment >= total){
-
-      // Fully paid
-      paidForThisItem = total;
-      balanceForThisItem = 0;
-
-      remainingPayment -= total;
-
-    } else {
-
-      // Partial payment
-      paidForThisItem = remainingPayment;
-      balanceForThisItem = total - remainingPayment;
-
-      remainingPayment = 0;
-
-    }
-
-  }
-
-  saleDetails.push({
-
-    receiptNo: receiptNo,
-
-    product: product.productName,
-
-    customer: customerName,
-
-    qty: qty,
-
-    price: price,
-
-    discount: discount,
-
-    total: total,
-
-    payment: paymentMode,
-
-    amountPaid: paidForThisItem,
-
-    balance: balanceForThisItem,
-
-    debtor: balanceForThisItem > 0
-      ? debtorName
-      : "",
-
-    saleType: saleType,
-
-    shopName: wholesaleShop,
-
-    status: balanceForThisItem <= 0
-      ? "PAID"
-      : "PARTIAL",
-
-    date: new Date().toISOString()
-
-  });
-
-});
-
-  localStorage.setItem("products", JSON.stringify(products));
-
-  let allSales =
-    JSON.parse(localStorage.getItem("allSales")) || [];
-
-  allSales.push(...saleDetails);
-
-  localStorage.setItem("allSales", JSON.stringify(allSales));
-
-  localStorage.removeItem("sellIndices");
-
-  saleCompleted = true;
-
-  return {
-    saleDetails,
-    totalSale,
-    amountPaid,
-    balance,
-    customerName,
-    debtorName,
-    saleType,
-    wholesaleShop
-  };
-
-}
-
-function handleSale(printReceipt = false){
-
-  const result = makeSale();
-
-  if(!result) return;
-
-  alert("✅ Sale completed successfully!");
-
-  if(printReceipt){
-
-    printReceiptPage(result);
-
-  } else {
-
-    window.location.href = "sales_report.html";
-
-  }
-
-}
-
-function printReceiptPage(data){
-
-  const {
-
-    saleDetails,
-    totalSale,
-    amountPaid,
-    balance,
-    customerName,
-    debtorName,
-    saleType,
-    wholesaleShop
-
-  } = data;
-
-  const receiptHTML = `
-
-    <h2 style="text-align:center;">
-      ADONAI AGROVET
-    </h2>
-
-    <p>Receipt No: RCPT-${Date.now()}</p>
-
-    <p>Date: ${new Date().toLocaleString()}</p>
-
-    <p>Customer: ${customerName}</p>
-
-    <p>Sale Type: ${saleType}</p>
-
-    ${saleType === "Wholesale"
-      ? `<p>Shop: ${wholesaleShop}</p>`
-      : ""
-    }
-
-    <hr>
-
-    <table width="100%" border="1" cellspacing="0" cellpadding="5">
-
-      <tr>
-        <th>Item</th>
-        <th>Qty</th>
-        <th>Total</th>
-      </tr>
-
-      ${saleDetails.map(item => `
-        <tr>
-          <td>${item.product}</td>
-          <td>${item.qty}</td>
-          <td>${formatMoney(item.total)}</td>
-        </tr>
-      `).join("")}
-
-    </table>
-
-    <hr>
-
-    <p>Total: ${formatMoney(totalSale)}</p>
-
-    <p>Paid: ${formatMoney(amountPaid)}</p>
-
-    <p>Balance: ${formatMoney(balance)}</p>
-
-    ${balance > 0
-      ? `<p>Debtor: ${debtorName}</p>`
-      : ""
-    }
-
-    <p style="text-align:center;">
-      Thank You 🙏
-    </p>
-
-  `;
-
-  const win = window.open("", "", "width=350,height=700");
-
-  win.document.write(`
-
-    <html>
-
-      <head>
-
-        <title>Receipt</title>
-
-        <style>
-
-          body{
-            font-family:monospace;
-            padding:10px;
-          }
-
-          table{
-            width:100%;
-            border-collapse:collapse;
-            font-size:12px;
-          }
-
-
-          
-        </style>
-
-      </head>
-
-      <body>
-
-        ${receiptHTML}
-
-      </body>
-
-    </html>
-
-  `);
-
-  win.document.close();
-
-  win.print();
-
-  win.onafterprint = () => {
-
-    win.close();
-
-    window.location.href = "sales_report.html";
-
-  };
-
-}
-
-function goBack(){
-
-  const userData =
-    JSON.parse(localStorage.getItem("loggedInUser"));
-
-  if(userData?.role === "User"){
-
-    window.location.href = "user_stock.html";
-
-  } else if(userData?.role === "Admin"){
-
-    window.location.href = "Stock.html";
-
-  } else {
-
-    alert("Session expired.");
-
-    window.location.href = "Home Stock.html";
-
-  }
-
-}
-
-updateTotals();
-
-
-   
-function openAdminDashboard(e) {
-  e.preventDefault();
-
-  // Get logged in user data
-  const userData = JSON.parse(localStorage.getItem("loggedInUser"));
-
-  // Check role and redirect
-  if (userData?.role === "User") {
-
-    window.location.href = "user_dashboard.html";
-
-  } else if (userData?.role === "Admin") {
-
-    window.location.href = "admin_dashboard.html";
-
-  } else {
-
-    alert("Session expired. Please login again.");
-
-    window.location.href = "login.html";
-
-  }
-}
-
-</script>
-
-</script>
-
+</main>
+<div id="payToasts" class="pay-toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/scanner.js"></script>
+<script src="./js/calc.js"></script>
+<script src="./js/sell.js"></script>
 </body>
 </html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings – Inventra</title>
+  <link rel="preconnect" href="https://quhorqxtzhpuxeujgxfw.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1B2A41">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Inventra">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.57.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <script>try { if (localStorage.getItem("inv_sb_collapsed") === "1") document.documentElement.classList.add("sb-collapsed"); } catch (_) {}</script>
+  <script src="./modal.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault(); window._installPrompt = e;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "flex");
+    });
+    window.addEventListener("appinstalled", () => {
+      window._installPrompt = null;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "none");
+    });
+  </script>
+</head>
+<body class="has-sidebar">
+<header class="mobile-bar">
+  <button type="button" onclick="toggleSidebar()" aria-label="Open menu"><i class="ti ti-menu-2"></i></button>
+  <span class="mb-title sidebar-logo-text">Inventra</span>
+</header>
+<aside class="sidebar" id="sidebar" aria-label="Main menu">
+  <div class="sb-brand">
+    <span class="sb-mark" aria-hidden="true">I</span>
+    <div class="sb-brand-text"><div class="sidebar-logo-text">Inventra</div><div class="sb-sub" id="sbSub"></div></div>
+    <button type="button" class="sb-collapse" onclick="collapseSidebar()" aria-label="Collapse menu" title="Collapse menu (Ctrl+B)"><i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i></button>
+  </div>
+  <div id="sidebarContext"></div>
+  <nav id="sidebarLinks"></nav>
+  <div class="sidebar-spacer"></div>
+  <div class="sb-user" id="sbUser"></div>
+  <a href="#" class="logout-link" title="Log out"><i class="ti ti-logout" aria-hidden="true"></i><span class="nav-label">Log out</span></a>
+</aside>
+<div class="sb-backdrop" onclick="toggleSidebar()"></div>
+<main class="main-content">
+  <div class="page-head">
+    <div><h1>Settings</h1><p class="sub"><span id="statusNote"></span></p></div>
+    <div class="page-actions"><a class="btn btn-ghost" href="#bizSection">Business</a><a class="btn btn-ghost" href="#branchSection">Branches</a><a class="btn btn-ghost" href="#mpesaSection">M-Pesa</a></div>
+  </div>
+
+  <div class="panel" id="bizSection">
+    <div class="panel-head"><h2>Business details</h2><span class="hint">Shown on every receipt.</span></div>
+    <form id="bizForm" class="settings-grid">
+      <div class="field"><label for="bizName">Business name</label><input id="bizName" required></div>
+      <div class="field"><label for="bizType">Type of business</label><select id="bizType"></select></div>
+      <div class="field"><label for="bizPhone">Phone</label><input id="bizPhone"></div>
+      <div class="field"><label for="bizEmail">Email</label><input id="bizEmail" type="email"></div>
+      <div class="field"><label for="bizAddress">Address</label><input id="bizAddress"></div>
+      <div class="field"><label for="bizPin">KRA PIN</label><input id="bizPin" style="text-transform:uppercase"></div>
+      <div class="field full"><label for="bizFooter">Message at the bottom of receipts</label><input id="bizFooter" maxlength="200"></div>
+      <div class="field check-row"><label><input type="checkbox" id="bizVat"> Registered for VAT (prices include VAT)</label></div>
+      <div class="field" id="vatRateRow"><label for="bizVatRate">Standard VAT rate (%)</label><input id="bizVatRate" type="number" min="0" max="99" step="0.01"></div>
+      <div class="full"><button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i>Save business details</button></div>
+    </form>
+  </div>
+  <div class="panel" id="branchSection">
+    <div class="panel-head"><h2>Branches</h2>
+      <button class="btn btn-secondary" id="addBranchBtn" onclick="addBranch()"><i class="ti ti-plus"></i>Add branch</button></div>
+    <div class="table-wrap"><table class="audit-table"><thead><tr><th>Branch</th><th>Location</th><th>Phone</th><th>Status</th><th></th></tr></thead><tbody id="branchBody"></tbody></table></div>
+    <p class="hint" style="margin-top:10px">Each branch has its own stock. Cashiers work at one branch; owners and managers switch branch from the menu.</p>
+  </div>
+  <div class="panel" id="mpesaSection">
+    <div class="panel-head"><h2>M-Pesa</h2>
+      <button type="button" class="btn btn-secondary" id="mpAdd"><i class="ti ti-plus"></i>Add M-Pesa account</button></div>
+    <p class="hint" style="margin-bottom:12px">Use one Paybill or Till for all branches, or give a branch its own. A branch without its own account uses the "All branches" one.
+      Get the consumer key, consumer secret and passkey from the Safaricom Daraja portal. Test with Sandbox first, then switch to Production.</p>
+    <div class="table-wrap"><table class="audit-table"><thead><tr><th>Used by</th><th>Pay to</th><th>Mode</th><th>Prompts</th><th>Direct payments</th><th></th></tr></thead>
+      <tbody id="mpBody"><tr><td colspan="6" class="no-data">Loading…</td></tr></tbody></table></div>
+    <p class="check-row" style="margin-top:14px"><label><input type="checkbox" id="mpRequire"> Only accept M-Pesa payments received from Safaricom (refuse codes typed by hand)</label></p>
+    <p class="hint" style="margin-top:6px">Direct payments: when a customer pays the Till or Paybill from their phone without a prompt, the payment appears on the till with their name and amount. Turn it on once per account.</p>
+    <p id="mpState" class="hint" style="margin-top:6px"></p>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/settings.js"></script>
+</body>
+</html>

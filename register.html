@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register your business – Inventra</title>
+  <link rel="preconnect" href="https://quhorqxtzhpuxeujgxfw.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1B2A41">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Inventra">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.57.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <script>try { if (localStorage.getItem("inv_sb_collapsed") === "1") document.documentElement.classList.add("sb-collapsed"); } catch (_) {}</script>
+  <script src="./modal.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault(); window._installPrompt = e;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "flex");
+    });
+    window.addEventListener("appinstalled", () => {
+      window._installPrompt = null;
+      document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "none");
+    });
+  </script>
+</head>
+<body>
+<div class="auth">
+  <section class="auth-brand">
+    <div>
+      <span class="sb-mark" aria-hidden="true">I</span>
+      <h1>Stock, sales and M‑Pesa in one place.</h1>
+      <p>Inventra runs the counter for agrovets, chemists, supermarkets and shops — from the first scan to the end-of-day report.</p>
+      <ul class="auth-points">
+        <li><i class="ti ti-barcode"></i><span>Scan, sell by the piece, strip, box or kilo, and print receipts.</span></li>
+        <li><i class="ti ti-device-mobile-check"></i><span>M-Pesa payments show up at the till with the customer's name.</span></li>
+        <li><i class="ti ti-calendar-due"></i><span>Batches and expiry dates tracked, oldest stock sold first.</span></li>
+        <li><i class="ti ti-building"></i><span>Separate stock for every branch, one set of reports.</span></li>
+      </ul>
+    </div>
+    <p class="auth-foot">Inventra</p>
+  </section>
+  <main class="auth-main">
+    <div class="auth-card reg-card">
+      <h2>Register your business</h2>
+      <p class="lead" id="intro">Set up Inventra for your shop. New businesses are approved by the system administrator before they can log in.</p>
+      <p id="msg" class="auth-msg"></p>
+      <form id="regForm">
+        <div id="accountFields">
+          <div class="field"><label for="email">Your email (for logging in)</label><input type="email" id="email" required autocomplete="username"></div>
+          <div class="form-grid">
+            <div class="field"><label for="password">Password</label><input type="password" id="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+            <div class="field"><label for="password2">Repeat password</label><input type="password" id="password2" required autocomplete="new-password"></div>
+          </div>
+        </div>
+        <div class="field"><label for="ownerName">Your full name</label><input id="ownerName" maxlength="120"></div>
+        <div class="form-grid">
+          <div class="field"><label for="bizName">Business name</label><input id="bizName" required maxlength="150"></div>
+          <div class="field"><label for="bizType">Type of business</label><select id="bizType"></select></div>
+          <div class="field"><label for="bizPhone">Business phone</label><input id="bizPhone" type="tel"></div>
+          <div class="field"><label for="bizAddress">Location</label><input id="bizAddress"></div>
+          <div class="field"><label for="branchName">First branch name</label><input id="branchName" placeholder="Main Branch"></div>
+          <div class="field"><label for="bizPin">KRA PIN (optional)</label><input id="bizPin" style="text-transform:uppercase"></div>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Register business</button>
+        <div class="auth-links"><span>Already registered? <a href="index.html">Log in</a></span></div>
+      </form>
+    </div>
+  </main>
+</div>
+<button class="pwa-install-btn" onclick="installApp()"><i class="ti ti-download"></i>Install Inventra
+  <span class="pwa-dismiss" onclick="dismissInstall(event)" title="Dismiss">✕</span></button>
+<script>
+async function installApp() {
+  if (!window._installPrompt) {
+    alert("To install on iPhone or iPad:\n\n1. Tap the Share button\n2. Tap 'Add to Home Screen'\n3. Tap 'Add'");
+    return;
+  }
+  window._installPrompt.prompt();
+  const { outcome } = await window._installPrompt.userChoice;
+  if (outcome === "accepted") { window._installPrompt = null; document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "none"); }
+}
+function dismissInstall(e) { e.stopPropagation(); document.querySelectorAll(".pwa-install-btn").forEach(b => b.style.display = "none"); }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="./js/app.js"></script>
+<script src="./js/register.js"></script>
+</body>
+</html>
